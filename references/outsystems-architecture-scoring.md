@@ -321,8 +321,17 @@ D = \frac{4+3+2+3}{4}=3
 
 The domain score is 3 out of 4.
 
-Do not include NOT REVIEWED, NEEDS INVESTIGATION, or NOT APPLICABLE criteria in the arithmetic mean.
+Do not include `NOT REVIEWED`, `NEEDS INVESTIGATION`, or `NOT APPLICABLE` criteria in the arithmetic mean.
 
+When a domain contains one or more `NEEDS INVESTIGATION` criteria:
+
+- Calculate a provisional domain score using only the applicable criteria with valid numeric scores.
+- Clearly mark the domain score as provisional.
+- Report the number of criteria excluded because they need investigation.
+- Do not present the provisional score as a final domain result.
+- If no criteria have valid numeric scores, set the domain score to null.
+
+The presence of unresolved investigation must be reflected in assessment coverage and limitations.
 However, their presence must be reflected in the coverage calculation and assessment limitations.
 
 ## 7. Domain Score Normalization
