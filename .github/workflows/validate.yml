@@ -1,4 +1,3 @@
-
 name: Repository Validation
 
 on:
@@ -39,10 +38,17 @@ jobs:
           errors = []
           warnings = []
 
-          required_files = [
+          REPOSITORY_SLUG = "outsystems-architecture-reviewer"
+          REPOSITORY_URL = (
+              "https://github.com/EngKerollosAdel/"
+              + REPOSITORY_SLUG
+          )
+
+          REQUIRED_FILES = [
               "README.md",
               "SKILL.md",
-
+              ".github/workflows/validate.yml",
+              "examples/sample-architecture-review.md",
               "references/official-sources.md",
               "references/architecture-review-checklist.md",
               "references/oml-inspection-guide.md",
@@ -65,130 +71,156 @@ jobs:
               "references/architecture-maturity-assessment.md",
               "references/architecture-review-execution-workflow.md",
               "references/architecture-report-template.md",
+          ]
 
+          MARKDOWN_FILES = [
+              "README.md",
+              "SKILL.md",
               "examples/sample-architecture-review.md",
           ]
 
-          print("1. Checking required files...")
+          MARKDOWN_FILES.extend(
+              path.relative_to(root).as_posix()
+              for path in (root / "references").rglob("*.md")
+              if path.is_file()
+          )
 
-          for filename in required_files:
+          def report_error(message):
+              errors.append(message)
+              print(f"ERROR: {message}")
+
+          def report_warning(message):
+              warnings.append(message)
+              print(f"WARNING: {message}")
+
+          print("\n1. Checking required repository files...")
+
+          for filename in REQUIRED_FILES:
               path = root / filename
-
               if not path.is_file():
-                  errors.append(f"Missing required file: {filename}")
-              elif path.stat().st_size == 0:
-                  errors.append(f"Empty file: {filename}")
+                  report_error(f"Missing required file: {filename}")
 
-          print("2. Checking SKILL.md frontmatter...")
+          print("\n2. Checking SKILL.md frontmatter...")
 
           skill_path = root / "SKILL.md"
 
           if skill_path.is_file():
-              content = skill_path.read_text(encoding="utf-8")
+              skill_content = skill_path.read_text(encoding="utf-8")
 
-              if not content.startswith("---\n"):
-                  errors.append(
+              if not skill_content.startswith("---\n"):
+                  report_error(
                       "SKILL.md must start with YAML frontmatter."
                   )
               else:
-                  parts = content.split("---", 2)
+                  parts = skill_content.split("---", 2)
 
                   if len(parts) < 3:
-                      errors.append(
-                          "SKILL.md frontmatter is not closed."
+                      report_error(
+                          "SKILL.md frontmatter is not properly closed."
                       )
                   else:
                       frontmatter = parts[1]
 
                       if not re.search(
                           r"(?m)^name:\s*outsystems-architecture-reviewer\s*$",
-                          frontmatter
+                          frontmatter,
                       ):
-                          errors.append(
+                          report_error(
                               "SKILL.md has an invalid or missing name field."
                           )
 
                       if not re.search(
                           r"(?m)^description:\s*\S",
-                          frontmatter
+                          frontmatter,
                       ):
-                          errors.append(
+                          report_error(
                               "SKILL.md has a missing description field."
                           )
 
-              print("3. Checking reference paths in SKILL.md...")
+              print("\n3. Checking reference paths in SKILL.md...")
 
               reference_paths = set(
-                  re.findall(r"`(references/[^`]+\.md)`", content)
+                  re.findall(
+                      r"`(references/[^`]+\.md)`",
+                      skill_content,
+                  )
               )
 
-              for reference in sorted(reference_paths):
-                  if not (root / reference).is_file():
-                      errors.append(
-                          f"Broken SKILL.md reference: {reference}"
-                      )
-
               if not reference_paths:
-                  warnings.append(
+                  report_warning(
                       "No reference paths found in SKILL.md."
                   )
 
-          print("4. Checking local Markdown links...")
+              for reference in sorted(reference_paths):
+                  if not (root / reference).is_file():
+                      report_error(
+                          f"Broken SKILL.md reference: {reference}"
+                      )
 
-          markdown_files = [
-              root / "README.md",
-              root / "SKILL.md",
-          ]
-
-          for directory in ["references", "examples"]:
-              directory_path = root / directory
-
-              if directory_path.is_dir():
-                  markdown_files.extend(
-                      directory_path.rglob("*.md")
-                  )
+          print("\n4. Checking local Markdown links...")
 
           link_pattern = re.compile(
               r"!?\[[^\]]*\]\(([^)]+)\)"
           )
 
-          for markdown_file in markdown_files:
-              if not markdown_file.is_file():
+          for filename in MARKDOWN_FILES:
+              markdown_path = root / filename
+
+              if not markdown_path.is_file():
                   continue
 
-              text = markdown_file.read_text(encoding="utf-8")
+              content = markdown_path.read_text(encoding="utf-8")
 
-              for match in link_pattern.finditer(text):
+              for match in link_pattern.finditer(content):
                   target = match.group(1).strip()
 
                   if not target:
-                      errors.append(
-                          f"Empty Markdown link in {markdown_file}"
+                      report_error(
+                          f"Empty Markdown link in {filename}."
                       )
                       continue
 
                   target = target.split()[0].strip("<>")
 
                   if target.startswith(
-                      ("https://", "http://", "mailto:", "#", "data:")
+                      (
+                          "https://",
+                          "http://",
+                          "mailto:",
+                          "#",
+                          "data:",
+                      )
                   ):
                       continue
 
-                  target_path = target.split("#", 1)[0].split("?", 1)[0]
+                  target_path = (
+                      target.split("#", 1)[0]
+                      .split("?", 1)[0]
+                  )
 
                   if not target_path:
                       continue
 
                   resolved = (
-                      markdown_file.parent / target_path
+                      markdown_path.parent / target_path
                   ).resolve()
 
+                  try:
+                      resolved.relative_to(root.resolve())
+                  except ValueError:
+                      report_error(
+                          f"Markdown link escapes repository root "
+                          f"in {filename}: {target}"
+                      )
+                      continue
+
                   if not resolved.exists():
-                      errors.append(
-                          f"Broken local link in {markdown_file}: {target}"
+                      report_error(
+                          f"Broken local Markdown link in "
+                          f"{filename}: {target}"
                       )
 
-          print("5. Checking README installation placeholder...")
+          print("\n5. Checking repository URL and installation paths...")
 
           readme_path = root / "README.md"
 
@@ -196,41 +228,174 @@ jobs:
               readme = readme_path.read_text(encoding="utf-8")
 
               if "<YOUR-REPOSITORY-URL>" in readme:
-                  errors.append(
+                  report_error(
                       "README.md still contains the repository URL placeholder."
                   )
 
-          print("6. Checking required directories...")
-
-          for directory in ["references", "examples"]:
-              if not (root / directory).is_dir():
-                  errors.append(
-                      f"Missing required directory: {directory}"
+              if REPOSITORY_URL not in readme:
+                  report_error(
+                      "README.md does not contain the canonical repository URL."
                   )
 
-          print("7. Checking sample architecture review...")
+              expected_paths = [
+                  f"~/.claude/skills/{REPOSITORY_SLUG}/",
+                  f".claude/skills/{REPOSITORY_SLUG}/",
+              ]
 
-          sample_path = root / "examples/sample-architecture-review.md"
+              for expected_path in expected_paths:
+                  if expected_path not in readme:
+                      report_error(
+                          "README.md is missing the expected installation "
+                          f"path: {expected_path}"
+                      )
 
-          if sample_path.is_file():
-              sample = sample_path.read_text(encoding="utf-8")
-
-              if len(sample.strip()) < 100:
-                  errors.append(
-                      "Sample architecture review is too short."
+              if f"cd {REPOSITORY_SLUG}" not in readme:
+                  report_error(
+                      "README.md is missing the expected repository directory "
+                      "command."
                   )
+
+          print("\n6. Checking hidden Unicode characters...")
+
+          forbidden_codepoints = {
+              0x200B: "ZERO WIDTH SPACE",
+              0x200C: "ZERO WIDTH NON-JOINER",
+              0x200D: "ZERO WIDTH JOINER",
+              0x2060: "WORD JOINER",
+              0xFEFF: "ZERO WIDTH NO-BREAK SPACE / BOM",
+          }
+
+          def find_forbidden_characters(value):
+              found = []
+
+              for character in value:
+                  codepoint = ord(character)
+
+                  if codepoint in forbidden_codepoints:
+                      found.append(
+                          (
+                              f"U+{codepoint:04X}",
+                              forbidden_codepoints[codepoint],
+                          )
+                      )
+
+              return found
+
+          for path in root.rglob("*"):
+              if ".git" in path.parts:
+                  continue
+
+              relative_path = path.relative_to(root).as_posix()
+
+              for codepoint, description in find_forbidden_characters(
+                  relative_path
+              ):
+                  report_error(
+                      f"Hidden Unicode character in path "
+                      f"{relative_path}: {codepoint} ({description})"
+                  )
+
+          text_files_to_scan = set(MARKDOWN_FILES)
+          text_files_to_scan.add(".github/workflows/validate.yml")
+
+          for filename in sorted(text_files_to_scan):
+              path = root / filename
+
+              if not path.is_file():
+                  continue
+
+              content = path.read_text(encoding="utf-8")
+
+              for codepoint, description in find_forbidden_characters(
+                  content
+              ):
+                  report_error(
+                      f"Hidden Unicode character in {filename}: "
+                      f"{codepoint} ({description})"
+                  )
+
+          print("\n7. Checking README repository structure...")
+
+          if readme_path.is_file():
+              readme = readme_path.read_text(encoding="utf-8")
+
+              start_marker = "<!-- repository-files:start -->"
+              end_marker = "<!-- repository-files:end -->"
+
+              if start_marker not in readme or end_marker not in readme:
+                  report_error(
+                      "README.md must contain the repository-files "
+                      "start and end markers."
+                  )
+              else:
+                  start_index = readme.index(start_marker) + len(start_marker)
+                  end_index = readme.index(end_marker)
+
+                  if end_index <= start_index:
+                      report_error(
+                          "README repository file list markers are misplaced."
+                      )
+                  else:
+                      documented_section = readme[
+                          start_index:end_index
+                      ]
+
+                      documented_files = {
+                          line.strip()
+                          for line in documented_section.splitlines()
+                          if line.strip()
+                          and not line.strip().startswith("#")
+                      }
+
+                      actual_files = {
+                          path.relative_to(root).as_posix()
+                          for path in root.rglob("*")
+                          if path.is_file()
+                          and ".git" not in path.parts
+                      }
+
+                      missing_from_readme = (
+                          actual_files - documented_files
+                      )
+
+                      missing_from_repository = (
+                          documented_files - actual_files
+                      )
+
+                      for filename in sorted(missing_from_readme):
+                          report_error(
+                              "Repository file is missing from the "
+                              f"README file list: {filename}"
+                          )
+
+                      for filename in sorted(missing_from_repository):
+                          report_error(
+                              "README documents a file that does not "
+                              f"exist: {filename}"
+                          )
+
+          print("\n8. Checking required files for empty content...")
+
+          for filename in REQUIRED_FILES:
+              path = root / filename
+
+              if path.is_file() and path.stat().st_size == 0:
+                  report_error(f"Empty required file: {filename}")
 
           print("\n========== VALIDATION SUMMARY ==========")
 
           for warning in warnings:
               print(f"WARNING: {warning}")
 
-          for error in errors:
-              print(f"ERROR: {error}")
-
           if errors:
-              print(f"\nFAILED: {len(errors)} error(s) found.")
+              print(
+                  f"\nFAILED: {len(errors)} error(s), "
+                  f"{len(warnings)} warning(s)."
+              )
               sys.exit(1)
 
-          print("\nSUCCESS: All repository validation checks passed.")
+          print(
+              f"\nSUCCESS: All repository validation checks passed. "
+              f"{len(warnings)} warning(s)."
+          )
           PY
