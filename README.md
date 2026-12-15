@@ -41,6 +41,8 @@ The repository contains the skill definition, validation workflow, sample review
 
 <!-- repository-files:start -->
 .github/workflows/validate.yml
+
+.github/workflows/validate.yml
 examples/sample-architecture-review.md
 README.md
 SKILL.md
@@ -50,18 +52,35 @@ references/architecture-governance-framework.md
 references/architecture-maturity-assessment.md
 references/architecture-quality-attributes.md
 references/architecture-report-template.md
+references/architecture-review-automation-guide.md
 references/architecture-review-checklist.md
 references/architecture-review-execution-workflow.md
+references/architecture-review-final-validation.md
+references/architecture-review-knowledge-base.md
+references/architecture-review-test-cases.md
+references/architecture-review-validation-rules.md
 references/audit-modes.md
 references/code-review-framework.md
 references/dependency-analysis-guide.md
 references/deployment-and-devops-review-guide.md
+references/finding-classification.md
 references/integration-architecture-review-guide.md
 references/monitoring-and-observability-review-guide.md
 references/official-sources.md
 references/oml-analysis-workflow.md
 references/oml-inspection-guide.md
 references/outsystems-architecture-patterns.md
+references/outsystems-architecture-review-workflow.md
+references/outsystems-architecture-scoring.md
+references/outsystems-best-practices.md
+references/outsystems-data-architecture-review.md
+references/outsystems-deployment-review.md
+references/outsystems-integration-review.md
+references/outsystems-maintainability-review.md
+references/outsystems-mobile-review.md
+references/outsystems-performance-review.md
+references/outsystems-security-review.md
+references/outsystems-testing-quality-review.md
 references/performance-review-guide.md
 references/risk-scoring-framework.md
 references/security-review-guide.md
