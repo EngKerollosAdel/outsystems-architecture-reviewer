@@ -580,7 +580,7 @@ Use the reference library as detailed domain-specific guidance.
 | Output schema | `architecture-review-output-schema.md` |
 | Quality gates | `architecture-review-quality-gates.md` |
 | Data Architecture | `outsystems-data-architecture-review.md` |
-| OutSystems Security | `outs​​ystems-security-review.md` |
+| OutSystems Security | `outsystems-security-review.md` |
 | OutSystems Mobile | `outsystems-mobile-review.md` |
 | OutSystems Maintainability | `outsystems-maintainability-review.md` |
 | OutSystems Deployment | `outsystems-deployment-review.md` |
