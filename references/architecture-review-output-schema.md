@@ -305,7 +305,7 @@ Score interpretation:
 | 3 | Meets the criterion with minor improvement opportunities. |
 | 4 | Fully meets the criterion with sufficient supporting evidence. |
 
-A criterion marked `NOT_REVIEWED`, `NEEDS_INVESTIGATION`, or `NOT_APPLICABLE` must not receive a numeric score unless the scoring policy explicitly defines an approved exception.
+A criterion marked `NOT_REVIEWED`, `NEEDS_INVESTIGATION`, or `NOT_APPLICABLE` must not receive a numeric score.
 
 A score of zero is a valid assessed result. It must never be used to represent missing or unavailable information.
 
@@ -520,7 +520,7 @@ A recommendation must not be assigned to a phase if its dependencies make the pr
 
 ## 13. Scoring
 
-The `scoring` object must follow `outs​​ystems-architecture-scoring.md`.
+The `scoring` object must follow `outsystems-architecture-scoring.md`.
 
 ### Required Fields
 
@@ -592,14 +592,17 @@ Domain scoring rules:
 
 Coverage should contain:
 
-- `total_criteria`
-- `reviewed_criteria`
-- `applicable_criteria`
-- `unreviewed_criteria`
-- `needs_investigation_criteria`
+- `total_criteria`: Total number of criteria in the assessment scope before excluding Not Applicable criteria.
+- `reviewed_criteria`: Number of applicable criteria fully reviewed.
+- `applicable_criteria`: Number of criteria applicable to the assessment.
+- `not_applicable_criteria`: Number of criteria excluded because they are not applicable.
+- `unreviewed_criteria`: Number of applicable criteria not yet reviewed.
+- `needs_investigation_criteria`: Number of applicable criteria requiring further investigation.
 - `weighted_domain_coverage`: Percentage or null.
 
 Coverage is a measure of assessment completeness. It is not an architecture quality score.
+
+`NOT_APPLICABLE` criteria must be excluded from the applicable-criteria denominator used for criterion coverage.
 
 ### Score Rules
 
@@ -845,223 +848,4 @@ The following example demonstrates the expected structure. Its records are illus
         "included_in_scope": true,
         "dependencies": [],
         "inspection_status": "COMPLETED"
-      }
-    ],
-    "artifacts": [
-      {
-        "artifact_id": "ART-001",
-        "name": "Sample_Module.oml",
-        "type": "OML",
-        "source": "Supplied assessment artifact",
-        "application_id": "APP-001",
-        "module_id": "MOD-001",
-        "validation_status": "VALID",
-        "inspection_status": "COMPLETED",
-        "notes": null
-      }
-    ]
-  },
-  "domains": [
-    {
-      "domain_id": "APPLICATION_MODULE_ARCHITECTURE",
-      "name": "Application and Module Architecture",
-      "review_status": "COMPLETED",
-      "weight": 15,
-      "score": 75,
-      "criteria": [
-        {
-          "criterion_id": "CRT-001",
-          "name": "Module structure inspection",
-          "status": "PASS",
-          "score": 3,
-          "evidence_ids": ["EVD-001"],
-          "finding_ids": [],
-          "notes": "The inspected module structure meets the assessed criterion."
-        }
-      ],
-      "finding_ids": [],
-      "summary": "The reviewed module structure meets the assessed criterion.",
-      "limitations": []
-    }
-  ],
-  "evidence": [
-    {
-      "evidence_id": "EVD-001",
-      "type": "OML_INSPECTION",
-      "source": "ART-001",
-      "description": "Inspected module structure from the supplied OML artifact.",
-      "application_id": "APP-001",
-      "module_id": "MOD-001",
-      "artifact_id": "ART-001",
-      "location": "Module structure",
-      "observed_at": "2026-12-16T09:00:00Z",
-      "confidence": "HIGH",
-      "verification_status": "VERIFIED"
-    }
-  ],
-  "findings": [],
-  "recommendations": [],
-  "scoring": {
-    "scoring_model_version": "1.0.0",
-    "scoring_status": "PARTIALLY_CALCULATED",
-    "overall_score": null,
-    "domain_scores": [
-      {
-        "domain_id": "APPLICATION_MODULE_ARCHITECTURE",
-        "weight": 15,
-        "score": 75,
-        "reviewed_criteria": 1,
-        "applicable_criteria": 1,
-        "unreviewed_criteria": 0,
-        "status": "COMPLETED"
-      }
-    ],
-    "coverage": {
-      "total_criteria": 1,
-      "reviewed_criteria": 1,
-      "applicable_criteria": 1,
-      "unreviewed_criteria": 0,
-      "needs_investigation_criteria": 0,
-      "weighted_domain_coverage": null
-    },
-    "critical_finding_override": false,
-    "release_risk_gate": "NOT_ASSESSED",
-    "interpretation": "A complete overall score is unavailable because the full scoring scope was not assessed."
-  },
-  "limitations": [
-    {
-      "limitation_id": "LIM-001",
-      "category": "NO_RUNTIME_TELEMETRY",
-      "description": "Runtime performance telemetry was not provided.",
-      "affected_domain_ids": ["PERFORMANCE_SCALABILITY"],
-      "impact_on_assessment": "Runtime performance conclusions cannot be validated.",
-      "resolution_required": true,
-      "status": "OPEN"
-    }
-  ],
-  "report": {
-    "status": "GENERATED_WITH_LIMITATIONS",
-    "format": "MARKDOWN",
-    "title": "OutSystems Architecture Review Report",
-    "generated_at": "2026-12-16T10:00:00Z",
-    "file_name": null,
-    "executive_summary_available": true,
-    "validation_status": "VALID_WITH_WARNINGS"
-  }
-}
-~~~
-
-## 20. Output Validation Rules
-
-Before returning an assessment, validate the following:
-
-### Structural Validation
-
-- [ ] All required top-level fields exist.
-- [ ] All required nested fields exist.
-- [ ] Field types match this contract.
-- [ ] Enum values are valid.
-- [ ] Dates use ISO 8601 format.
-- [ ] Numeric values fall within their allowed ranges.
-- [ ] Arrays and objects follow the defined structures.
-
-### Reference Validation
-
-- [ ] All identifiers are unique.
-- [ ] All application references resolve.
-- [ ] All module references resolve.
-- [ ] All artifact references resolve.
-- [ ] All evidence references resolve.
-- [ ] All finding references resolve.
-- [ ] All recommendation references resolve.
-- [ ] All domain references resolve.
-
-### Assessment Validation
-
-- [ ] Every completed criterion has a valid assessment result.
-- [ ] Numeric scores are consistent with criterion statuses.
-- [ ] Findings follow the classification contract.
-- [ ] Confirmed findings have supporting evidence.
-- [ ] Recommendations are linked to relevant findings or documented opportunities.
-- [ ] Domain scores follow the scoring model.
-- [ ] Overall score eligibility has been verified.
-- [ ] Coverage is not confused with quality.
-- [ ] Limitations are explicitly documented.
-- [ ] Report status accurately reflects report generation.
-
-### Integrity Validation
-
-- [ ] No evidence has been fabricated.
-- [ ] No unsupported architecture conclusion has been introduced.
-- [ ] No missing information has been represented as a passing result.
-- [ ] No static observation has been described as a runtime measurement.
-- [ ] No critical finding is hidden by an overall score.
-- [ ] No excluded scope is presented as reviewed.
-- [ ] No generated file is claimed to exist without verification.
-
-## 21. Schema Validation Versus Semantic Validation
-
-Validation must happen at two separate levels.
-
-### Level 1: Structural Validation
-
-A JSON Schema validator or equivalent structural validator checks:
-
-- Required properties.
-- Data types.
-- Allowed enum values.
-- Numeric constraints.
-- Array and object structures.
-- Basic formatting rules.
-
-### Level 2: Semantic Validation
-
-The Skill must separately verify:
-
-- Evidence authenticity and traceability.
-- Finding accuracy and classification.
-- Recommendation relevance.
-- Reference integrity.
-- Scoring eligibility and calculation correctness.
-- Consistency between the assessment and the generated report.
-- Whether conclusions are supported by inspected artifacts.
-
-Passing structural validation does not prove that the assessment is technically correct.
-
-## 22. Compatibility with Other Skill References
-
-This output contract must remain consistent with:
-
-| Reference | Required Alignment |
-|---|---|
-| `finding-classification.md` | Severity, priority, confidence, impact, and effort. |
-| `architecture-review-checklist.md` | Criterion statuses and evidence requirements. |
-| `architecture-report-template.md` | Report sections and assessment conclusions. |
-| `outsystems-architecture-scoring.md` | Domain weights, score scales, coverage, and scoring eligibility. |
-| `architecture-review-execution-workflow.md` | Assessment execution stages and completion states. |
-| `oml-inspection-guide.md` | Artifact inspection and evidence representation. |
-| `outsystems-security-review.md` | Security-specific evidence and findings. |
-| `outsystems-performance-review.md` | Performance evidence and measurement distinctions. |
-| `outsystems-deployment-review.md` | Deployment findings and readiness assessment. |
-| `outsystems-mobile-review.md` | Mobile architecture findings and evidence. |
-
-If any reference introduces a conflicting field definition or enum, resolve the inconsistency before changing the output contract.
-
-Do not silently introduce a new severity, priority, score scale, or status.
-
-## 23. Final Output Rules
-
-The Skill must:
-
-1. Generate one canonical structured assessment object.
-2. Use this contract for all supported assessment types.
-3. Preserve traceability from criteria to evidence and findings.
-4. Keep findings separate from recommendations.
-5. Keep scores separate from coverage.
-6. Report incomplete reviews honestly.
-7. Use null when a valid result cannot be established.
-8. Reject structurally invalid output.
-9. Flag semantic inconsistencies before report generation.
-10. Preserve schema version compatibility.
-
-**Final Principle:** The output must represent what was actually inspected, what was established by evidence, what remains uncertain, and what actions are recommended. Completeness of the JSON structure must never be confused with completeness or correctness of the architecture assessment.
+     
