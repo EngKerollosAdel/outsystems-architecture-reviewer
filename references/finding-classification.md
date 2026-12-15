@@ -351,8 +351,9 @@ Every finding must include the following fields:
   "technical_impact": "Creates tight coupling and complicates module deployment and maintenance.",
   "remediation_effort": "M",
   "recommendation": "Review module responsibilities and extract shared logic into an appropriate lower-level module.",
-  "status": "Open",
-  "affected_artifacts": [
+  "validation_status": "CONFIRMED",
+  "lifecycle_status": "OPEN",
+"affected_artifacts": [
     "Customer_BL",
     "Orders_BL"
   ],
