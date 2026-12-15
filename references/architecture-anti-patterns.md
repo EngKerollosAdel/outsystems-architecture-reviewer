@@ -375,4 +375,354 @@ Integration failures are not handled using appropriate failure detection, recove
 
 **Description**
 
-An internal data model or implementation structure is exposed directly as an
+An internal data model or implementation structure is exposed directly as an external integration contract without considering consumer needs.
+
+**Warning Signs**
+
+- External contracts tightly coupled to internal entities.
+- Internal changes unexpectedly affecting API consumers.
+- Consumers receiving unnecessary internal fields.
+
+**Potential Impact**
+
+- Breaking changes.
+- Increased coupling.
+- Data exposure risk.
+
+**Recommended Actions**
+
+- Define explicit integration contracts.
+- Review exposed fields.
+- Establish versioning and compatibility practices.
+- Validate consumer requirements.
+
+---
+
+## 7. Performance and Processing Anti-Patterns
+
+### AP-014: Unbounded Data Retrieval
+
+**Description**
+
+Large data sets are retrieved or processed without appropriate limits, filtering, or pagination.
+
+**Warning Signs**
+
+- Retrieving all records without business justification.
+- Large collections passed between components.
+- Excessive memory or processing consumption.
+
+**Potential Impact**
+
+- Slow response times.
+- Resource exhaustion.
+- Scalability limitations.
+
+**Recommended Actions**
+
+- Apply suitable filtering and pagination.
+- Limit retrieved data.
+- Evaluate query efficiency.
+- Consider background processing for appropriate workloads.
+
+### AP-015: Inefficient Repeated Database Access
+
+**Description**
+
+The same or related data is retrieved repeatedly without sufficient justification.
+
+**Warning Signs**
+
+- Repeated queries inside processing loops.
+- Unnecessary duplicate data retrieval.
+- Repeated access to unchanged reference data.
+
+**Potential Impact**
+
+- Database overhead.
+- Increased execution time.
+- Reduced throughput.
+
+**Recommended Actions**
+
+- Review query patterns.
+- Reduce redundant retrieval.
+- Evaluate suitable batching or caching.
+- Validate improvements using measurements.
+
+### AP-016: Misused Timers and Background Processing
+
+**Description**
+
+Background processing is designed without appropriate workload control, failure handling, or operational visibility.
+
+**Warning Signs**
+
+- Overlapping executions without safe concurrency handling.
+- Unbounded batch sizes.
+- Missing failure tracking.
+- No restart or recovery strategy.
+- Processing dependent on manual intervention.
+
+**Potential Impact**
+
+- Resource contention.
+- Duplicate processing.
+- Delayed business operations.
+- Inconsistent processing status.
+
+**Recommended Actions**
+
+- Define execution and concurrency expectations.
+- Control batch sizes.
+- Implement appropriate failure tracking.
+- Establish recovery and reconciliation procedures.
+
+### AP-017: Caching Without a Consistency Strategy
+
+**Description**
+
+Data is cached without a clear freshness, invalidation, or isolation strategy.
+
+**Warning Signs**
+
+- Stale business data.
+- Missing invalidation.
+- Incorrect cache scope.
+- User-specific information shared incorrectly.
+
+**Potential Impact**
+
+- Incorrect business behavior.
+- Data exposure.
+- Inconsistent user experience.
+
+**Recommended Actions**
+
+- Define freshness requirements.
+- Establish cache expiration and invalidation.
+- Validate data isolation.
+- Measure the performance benefit.
+
+---
+
+## 8. Security Anti-Patterns
+
+### AP-018: Client-Side-Only Authorization
+
+**Description**
+
+Access to protected business operations is controlled only through client-side visibility or UI behavior.
+
+**Warning Signs**
+
+- Sensitive actions hidden in the interface without server-side enforcement.
+- Missing authorization validation in server-side operations.
+- Trusting client-provided identity or permission information.
+
+**Potential Impact**
+
+- Unauthorized operations.
+- Data exposure.
+- Security boundary violations.
+
+**Recommended Actions**
+
+- Enforce authorization on the server side.
+- Validate access to protected data and operations.
+- Review every relevant entry point.
+
+### AP-019: Excessive API Exposure
+
+**Description**
+
+APIs or public module elements are exposed without a justified consumer requirement or suitable access controls.
+
+**Warning Signs**
+
+- Unnecessary public endpoints.
+- Missing authorization.
+- Sensitive information included in responses.
+- Unclear API ownership.
+
+**Potential Impact**
+
+- Increased attack surface.
+- Unauthorized access.
+- Information disclosure.
+
+**Recommended Actions**
+
+- Review exposure requirements.
+- Minimize public surface area.
+- Apply suitable authentication and authorization.
+- Validate response data.
+
+### AP-020: Sensitive Information Leakage
+
+**Description**
+
+Sensitive information is exposed through logs, API responses, error messages, or inappropriate configuration.
+
+**Warning Signs**
+
+- Credentials in logs.
+- Sensitive data in error responses.
+- Unnecessary personal data in integration payloads.
+- Inappropriate handling of secrets.
+
+**Potential Impact**
+
+- Privacy violations.
+- Credential compromise.
+- Regulatory and business risk.
+
+**Recommended Actions**
+
+- Review sensitive data flows.
+- Minimize logged information.
+- Protect credentials.
+- Apply appropriate data access controls.
+
+---
+
+## 9. Configuration and Operations Anti-Patterns
+
+### AP-021: Hardcoded Environment Configuration
+
+**Description**
+
+Environment-specific values are embedded in application logic instead of being managed through appropriate configuration mechanisms.
+
+**Warning Signs**
+
+- Environment-specific URLs in code.
+- Hardcoded feature settings.
+- Different code changes required for different environments.
+
+**Potential Impact**
+
+- Deployment errors.
+- Environment inconsistency.
+- Increased operational effort.
+
+**Recommended Actions**
+
+- Identify environment-dependent values.
+- Review Site Properties and suitable configuration mechanisms.
+- Define configuration ownership.
+- Validate configuration across environments.
+
+### AP-022: Insufficient Observability
+
+**Description**
+
+The solution does not provide sufficient information to detect, trace, and diagnose important failures.
+
+**Warning Signs**
+
+- Missing error monitoring.
+- Logs without useful context.
+- No visibility into integration failures.
+- Unclear business transaction status.
+
+**Potential Impact**
+
+- Longer incident resolution.
+- Undetected failures.
+- Increased operational risk.
+
+**Recommended Actions**
+
+- Define critical monitoring scenarios.
+- Improve error visibility.
+- Establish correlation where appropriate.
+- Protect sensitive information in logs.
+
+---
+
+## 10. Anti-Pattern Assessment Matrix
+
+Every suspected anti-pattern SHOULD be evaluated using:
+
+| Dimension | Description |
+|---|---|
+| Anti-Pattern ID | Unique identifier from this catalog. |
+| Affected Component | Application, module, action, integration, or data element. |
+| Observed Behavior | What was actually identified. |
+| Evidence | Supporting inspection or measurement. |
+| Business Impact | Effect on business operations. |
+| Technical Impact | Effect on architecture and implementation. |
+| Confidence | High, Medium, or Low. |
+| Severity | Based on the established finding severity definitions. |
+| Risk Score | Based on the risk scoring framework. |
+| Recommendation | Proposed corrective action. |
+
+---
+
+## 11. False Positive Prevention
+
+The reviewer MUST consider the following before reporting an anti-pattern:
+
+1. The design may be intentional and justified by business requirements.
+2. The observed structure may be required by an external system.
+3. A pattern that is unsuitable for one solution may be appropriate for another.
+4. A shared module is not automatically an anti-pattern.
+5. A synchronous integration is not automatically incorrect.
+6. Duplication is not automatically a defect when independent ownership is required.
+7. A high module count does not automatically indicate poor architecture.
+8. Performance concerns require measurements before being reported as confirmed performance defects.
+9. A warning sign must be validated against the actual implementation.
+10. Missing evidence must be reported as an investigation gap.
+
+---
+
+## 12. Remediation Prioritization
+
+Prioritize corrective actions according to:
+
+- Business impact.
+- Security and data integrity implications.
+- Operational risk.
+- Likelihood of occurrence.
+- Number of affected consumers.
+- Change complexity.
+- Dependencies between remediation activities.
+
+Avoid recommending broad refactoring when a targeted change can adequately mitigate the identified risk.
+
+---
+
+## 13. Reporting Requirements
+
+For each confirmed anti-pattern, include:
+
+- Anti-pattern ID and name.
+- Description.
+- Affected application and module.
+- Evidence.
+- Business and technical impact.
+- Severity.
+- Risk score where applicable.
+- Confidence.
+- Recommended remediation.
+- Expected benefit.
+- Implementation considerations.
+
+Separate confirmed anti-patterns from potential anti-patterns requiring further investigation.
+
+---
+
+## 14. Final Quality Gate
+
+Before publishing anti-pattern findings, verify:
+
+- The observed behavior is supported by evidence.
+- The issue is not merely a stylistic preference.
+- Business requirements have been considered.
+- The impact is clearly explained.
+- Severity and risk are justified.
+- False positives have been considered.
+- Recommendations are proportionate.
+- Official OutSystems documentation is used for product-specific claims.
+- No unsupported technical limitation is presented as fact.
