@@ -40,7 +40,9 @@ Copy the repository skill files into the relevant directory while preserving the
 The repository contains the skill definition, validation workflow, sample review, and supporting architecture-review references.
 
 <!-- repository-files:start --> 
+
 .github/workflows/validate.yml
+architecture-review-quality-gates.md
 examples/sample-architecture-review.md
 README.md
 SKILL.md
@@ -55,6 +57,7 @@ references/architecture-review-checklist.md
 references/architecture-review-execution-workflow.md
 references/architecture-review-final-validation.md
 references/architecture-review-knowledge-base.md
+references/architecture-review-output-schema.md
 references/architecture-review-test-cases.md
 references/architecture-review-validation-rules.md
 references/audit-modes.md
@@ -68,7 +71,6 @@ references/official-sources.md
 references/oml-analysis-workflow.md
 references/oml-inspection-guide.md
 references/outsystems-architecture-patterns.md
-references/outsystems-architecture-review-workflow.md
 references/outsystems-architecture-scoring.md
 references/outsystems-best-practices.md
 references/outsystems-data-architecture-review.md
