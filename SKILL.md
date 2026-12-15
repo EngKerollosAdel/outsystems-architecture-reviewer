@@ -286,10 +286,11 @@ For each potential finding:
 1. Identify the supporting evidence.
 2. Confirm the affected component.
 3. Verify the applicable architecture rule.
-4. Determine whether the observation is confirmed or potential.
+4. Determine the validation status.
 5. Assess technical and business impact.
 6. Assign severity and confidence.
 7. Identify missing validation requirements.
+8. Assign the appropriate lifecycle status.
 
 ### Step 8: Assess Risks
 
@@ -357,16 +358,38 @@ Use the following categories:
 - **Unavailable:** Required evidence could not be accessed.
 - **Not Applicable:** The assessment criterion does not apply.
 
-### 7.2 Finding Status
+Evidence categories describe the quality or availability of supporting evidence. They must not be used as finding validation or lifecycle statuses.
 
-Use only these statuses:
+### 7.2 Finding Classification
 
-- **Verified:** The identified issue or condition is directly supported by sufficient evidence.
-- **Potential:** Available evidence indicates a possible issue that requires further validation.
-- **Needs Investigation:** Insufficient evidence exists to determine whether an issue is present.
-- **Not Applicable:** The finding or assessment criterion does not apply.
+Every finding must have two separate statuses.
 
-Do not use Verified for an issue that is based only on an assumption.
+**Validation Status**
+
+Use only these values:
+
+- **CONFIRMED:** The identified issue is directly supported by sufficient evidence.
+- **POTENTIAL:** Available evidence indicates a possible issue requiring further validation.
+- **NEEDS_INVESTIGATION:** Insufficient evidence exists to determine whether an issue is present.
+- **FALSE_POSITIVE:** The observation was investigated and determined not to represent a valid issue.
+
+**Lifecycle Status**
+
+Use only these values:
+
+- **OPEN:** The finding requires remediation or further action.
+- **ACCEPTED_RISK:** The risk has been formally accepted.
+- **RESOLVED:** The issue has been remediated and resolution has been verified.
+
+Do not use lifecycle status to describe evidence confidence or validation results.
+
+Do not classify an issue as CONFIRMED based only on assumptions.
+
+A FALSE_POSITIVE finding must not be treated as an active confirmed issue.
+
+A RESOLVED finding must retain its validation history and include evidence that the remediation was completed and verified.
+
+An ACCEPTED_RISK finding must include its acceptance rationale and, when available, an approval reference.
 
 ### 7.3 Finding Evidence Requirements
 
@@ -384,7 +407,8 @@ Each finding should include:
 - Business impact.
 - Severity.
 - Confidence.
-- Status.
+- Validation Status.
+- Lifecycle Status.
 - Recommendation.
 - Official OutSystems reference, where applicable.
 
@@ -556,7 +580,7 @@ Use the reference library as detailed domain-specific guidance.
 | Output schema | `architecture-review-output-schema.md` |
 | Quality gates | `architecture-review-quality-gates.md` |
 | Data Architecture | `outsystems-data-architecture-review.md` |
-| OutSystems Security | `outsystems-security-review.md` |
+| OutSystems Security | `outs​​ystems-security-review.md` |
 | OutSystems Mobile | `outsystems-mobile-review.md` |
 | OutSystems Maintainability | `outsystems-maintainability-review.md` |
 | OutSystems Deployment | `outsystems-deployment-review.md` |
@@ -607,7 +631,8 @@ Each finding should follow this structure:
 | Title | Short finding description |
 | Domain | Architecture domain |
 | Severity | Critical / High / Medium / Low / Informational |
-| Status | Verified / Potential / Needs Investigation / Not Applicable |
+| Validation Status | CONFIRMED / POTENTIAL / NEEDS_INVESTIGATION / FALSE_POSITIVE |
+| Lifecycle Status | OPEN / ACCEPTED_RISK / RESOLVED |
 | Confidence | High / Medium / Low |
 | Affected Application | Application name |
 | Affected Module | Module name |
@@ -676,7 +701,11 @@ Before delivering a formal assessment, verify:
 - [ ] Relevant references were consulted.
 - [ ] Inspection methods are documented.
 - [ ] Evidence supports every confirmed finding.
-- [ ] Potential issues are distinguished from verified issues.
+- [ ] Validation statuses are distinguished from lifecycle statuses.
+- [ ] Potential issues are distinguished from confirmed issues.
+- [ ] False positives are not presented as active confirmed issues.
+- [ ] Resolved findings include resolution evidence.
+- [ ] Accepted risks include an acceptance rationale.
 - [ ] Static and runtime analysis are clearly separated.
 - [ ] Confidence is assigned consistently.
 - [ ] Severity reflects actual impact.
