@@ -26,7 +26,7 @@ It helps engineering teams:
 - Review architecture governance, technical debt, and maturity.
 - Produce structured findings and prioritized remediation roadmaps.
 
-The reviewer is designed to distinguish verified implementation facts from architectural interpretation, assumptions, and recommendations.
+The reviewer distinguishes verified implementation facts from architectural interpretation, assumptions, and recommendations.
 
 ## Key Capabilities
 
@@ -52,7 +52,7 @@ The reviewer is designed to distinguish verified implementation facts from archi
 The following structure is validated by the repository workflow. File paths are shown relative to the repository root.
 
 ```text
-outs​​ystems-architecture-reviewer/
+outsystems-architecture-reviewer/
 ├── .github/workflows/validate.yml
 ├── examples/sample-architecture-review.md
 ├── README.md
