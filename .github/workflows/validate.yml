@@ -22,6 +22,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
       - name: Validate repository files and documentation
         shell: bash
         run: |
@@ -37,6 +42,7 @@ jobs:
           required_files = [
               "README.md",
               "SKILL.md",
+
               "references/official-sources.md",
               "references/architecture-review-checklist.md",
               "references/oml-inspection-guide.md",
@@ -59,13 +65,19 @@ jobs:
               "references/architecture-maturity-assessment.md",
               "references/architecture-review-execution-workflow.md",
               "references/architecture-report-template.md",
+
+              "examples/sample-architecture-review.md",
           ]
 
           print("1. Checking required files...")
 
           for filename in required_files:
-              if not (root / filename).is_file():
+              path = root / filename
+
+              if not path.is_file():
                   errors.append(f"Missing required file: {filename}")
+              elif path.stat().st_size == 0:
+                  errors.append(f"Empty file: {filename}")
 
           print("2. Checking SKILL.md frontmatter...")
 
@@ -75,20 +87,34 @@ jobs:
               content = skill_path.read_text(encoding="utf-8")
 
               if not content.startswith("---\n"):
-                  errors.append("SKILL.md must start with YAML frontmatter.")
+                  errors.append(
+                      "SKILL.md must start with YAML frontmatter."
+                  )
               else:
                   parts = content.split("---", 2)
 
                   if len(parts) < 3:
-                      errors.append("SKILL.md frontmatter is not closed.")
+                      errors.append(
+                          "SKILL.md frontmatter is not closed."
+                      )
                   else:
                       frontmatter = parts[1]
 
-                      if not re.search(r"(?m)^name:\s*outs​​ystems-architecture-reviewer\s*$", frontmatter):
-                          errors.append("SKILL.md has an invalid or missing name field.")
+                      if not re.search(
+                          r"(?m)^name:\s*outsystems-architecture-reviewer\s*$",
+                          frontmatter
+                      ):
+                          errors.append(
+                              "SKILL.md has an invalid or missing name field."
+                          )
 
-                      if not re.search(r"(?m)^description:\s*\S", frontmatter):
-                          errors.append("SKILL.md has a missing description field.")
+                      if not re.search(
+                          r"(?m)^description:\s*\S",
+                          frontmatter
+                      ):
+                          errors.append(
+                              "SKILL.md has a missing description field."
+                          )
 
               print("3. Checking reference paths in SKILL.md...")
 
@@ -98,10 +124,14 @@ jobs:
 
               for reference in sorted(reference_paths):
                   if not (root / reference).is_file():
-                      errors.append(f"Broken SKILL.md reference: {reference}")
+                      errors.append(
+                          f"Broken SKILL.md reference: {reference}"
+                      )
 
               if not reference_paths:
-                  warnings.append("No reference paths found in SKILL.md.")
+                  warnings.append(
+                      "No reference paths found in SKILL.md."
+                  )
 
           print("4. Checking local Markdown links...")
 
@@ -110,12 +140,17 @@ jobs:
               root / "SKILL.md",
           ]
 
-          references_dir = root / "references"
+          for directory in ["references", "examples"]:
+              directory_path = root / directory
 
-          if references_dir.is_dir():
-              markdown_files.extend(references_dir.rglob("*.md"))
+              if directory_path.is_dir():
+                  markdown_files.extend(
+                      directory_path.rglob("*.md")
+                  )
 
-          link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+          link_pattern = re.compile(
+              r"!?\[[^\]]*\]\(([^)]+)\)"
+          )
 
           for markdown_file in markdown_files:
               if not markdown_file.is_file():
@@ -124,12 +159,18 @@ jobs:
               text = markdown_file.read_text(encoding="utf-8")
 
               for match in link_pattern.finditer(text):
-                  target = match.group(1).strip().split()[0].strip("<>")
+                  target = match.group(1).strip()
 
-                  if (
-                      not target
-                      or target.startswith(("https://", "http://", "mailto:", "#"))
-                      or target.startswith("data:")
+                  if not target:
+                      errors.append(
+                          f"Empty Markdown link in {markdown_file}"
+                      )
+                      continue
+
+                  target = target.split()[0].strip("<>")
+
+                  if target.startswith(
+                      ("https://", "http://", "mailto:", "#", "data:")
                   ):
                       continue
 
@@ -138,7 +179,9 @@ jobs:
                   if not target_path:
                       continue
 
-                  resolved = (markdown_file.parent / target_path).resolve()
+                  resolved = (
+                      markdown_file.parent / target_path
+                  ).resolve()
 
                   if not resolved.exists():
                       errors.append(
@@ -157,13 +200,25 @@ jobs:
                       "README.md still contains the repository URL placeholder."
                   )
 
-          print("6. Checking for accidental empty reference files...")
+          print("6. Checking required directories...")
 
-          for filename in required_files:
-              path = root / filename
+          for directory in ["references", "examples"]:
+              if not (root / directory).is_dir():
+                  errors.append(
+                      f"Missing required directory: {directory}"
+                  )
 
-              if path.is_file() and path.stat().st_size == 0:
-                  errors.append(f"Empty file: {filename}")
+          print("7. Checking sample architecture review...")
+
+          sample_path = root / "examples/sample-architecture-review.md"
+
+          if sample_path.is_file():
+              sample = sample_path.read_text(encoding="utf-8")
+
+              if len(sample.strip()) < 100:
+                  errors.append(
+                      "Sample architecture review is too short."
+                  )
 
           print("\n========== VALIDATION SUMMARY ==========")
 
