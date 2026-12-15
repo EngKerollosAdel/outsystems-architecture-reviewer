@@ -44,34 +44,57 @@ jobs:
               + REPOSITORY_SLUG
           )
 
-          REQUIRED_FILES = [
-              "README.md",
-              "SKILL.md",
-              ".github/workflows/validate.yml",
-              "examples/sample-architecture-review.md",
-              "references/official-sources.md",
-              "references/architecture-review-checklist.md",
-              "references/oml-inspection-guide.md",
-              "references/oml-analysis-workflow.md",
-              "references/dependency-analysis-guide.md",
-              "references/security-review-guide.md",
-              "references/performance-review-guide.md",
-              "references/integration-architecture-review-guide.md",
-              "references/architecture-decision-framework.md",
-              "references/audit-modes.md",
-              "references/risk-scoring-framework.md",
-              "references/architecture-quality-attributes.md",
-              "references/outsystems-architecture-patterns.md",
-              "references/architecture-anti-patterns.md",
-              "references/code-review-framework.md",
-              "references/architecture-governance-framework.md",
-              "references/testing-and-quality-assurance-review-guide.md",
-              "references/deployment-and-devops-review-guide.md",
-              "references/monitoring-and-observability-review-guide.md",
-              "references/architecture-maturity-assessment.md",
-              "references/architecture-review-execution-workflow.md",
-              "references/architecture-report-template.md",
-          ]
+        
+REQUIRED_FILES = [
+    "README.md",
+    "SKILL.md",
+    ".github/workflows/validate.yml",
+    "examples/sample-architecture-review.md",
+
+    "references/official-sources.md",
+    "references/architecture-review-checklist.md",
+    "references/architecture-review-execution-workflow.md",
+    "references/architecture-review-output-schema.md",
+    "references/architecture-review-final-validation.md",
+    "references/architecture-review-validation-rules.md",
+    "references/architecture-review-test-cases.md",
+    "references/architecture-review-automation-guide.md",
+    "references/architecture-review-knowledge-base.md",
+    "references/architecture-report-template.md",
+
+    "references/finding-classification.md",
+    "references/outsystems-architecture-scoring.md",
+    "references/risk-scoring-framework.md",
+    "references/audit-modes.md",
+
+    "references/oml-inspection-guide.md",
+    "references/oml-analysis-workflow.md",
+    "references/dependency-analysis-guide.md",
+
+    "references/security-review-guide.md",
+    "references/outsystems-security-review.md",
+    "references/performance-review-guide.md",
+    "references/outsystems-performance-review.md",
+    "references/integration-architecture-review-guide.md",
+    "references/outsystems-integration-review.md",
+    "references/outsystems-data-architecture-review.md",
+    "references/outsystems-deployment-review.md",
+    "references/outsystems-mobile-review.md",
+    "references/outsystems-maintainability-review.md",
+    "references/outsystems-testing-quality-review.md",
+
+    "references/architecture-decision-framework.md",
+    "references/architecture-quality-attributes.md",
+    "references/outsystems-architecture-patterns.md",
+    "references/architecture-anti-patterns.md",
+    "references/code-review-framework.md",
+    "references/architecture-governance-framework.md",
+    "references/testing-and-quality-assurance-review-guide.md",
+    "references/deployment-and-devops-review-guide.md",
+    "references/monitoring-and-observability-review-guide.md",
+    "references/architecture-maturity-assessment.md",
+]
+
 
           MARKDOWN_FILES = [
               "README.md",
