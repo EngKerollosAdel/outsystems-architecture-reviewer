@@ -519,27 +519,36 @@ A recommendation must not be assigned to a phase if its dependencies make the pr
 
 ## 13. Scoring
 
-The `scoring` object must follow `outsystems-architecture-scoring.md`.
+The `scoring` object must follow `outs​​ystems-architecture-scoring.md`.
 
 ### Required Fields
 
 | Field | Type | Description |
 |---|---|---|
 | scoring_model_version | string | Version of the scoring model. |
-| scoring_status | enum | Scoring completion status. |
-| overall_score | number or null | Overall normalized score from 0 to 100. |
-| domain_scores | array | Scores by architecture domain. |
+| scoring_status | enum | Overall scoring completion status. |
+| overall_score | number or null | Final overall normalized score from 0 to 100, or null when scoring eligibility conditions are not satisfied. |
+| domain_scores | array | Scores and assessment status by architecture domain. |
 | coverage | object | Review coverage information. |
-| critical_finding_override | boolean | Whether a critical finding affects the final rating. |
+| critical_finding_override | boolean | Whether a critical finding affects the assessment interpretation. |
 | release_risk_gate | enum | Release readiness assessment. |
-| interpretation | string or null | Overall score interpretation. |
+| interpretation | string or null | Explanation of the scoring result and any limitations. |
 
 ### Scoring Status
+
+Allowed values:
 
 - NOT_CALCULATED
 - CALCULATED
 - PARTIALLY_CALCULATED
 - BLOCKED
+
+Definitions:
+
+- `NOT_CALCULATED`: No scoring calculation has been performed.
+- `CALCULATED`: All scoring eligibility conditions are satisfied and a final overall score is available.
+- `PARTIALLY_CALCULATED`: Valid domain calculations exist, but the overall score is unavailable because the assessment is incomplete or contains unresolved criteria.
+- `BLOCKED`: Scoring cannot proceed because of a blocking assessment or data issue.
 
 ### Domain Score Representation
 
@@ -551,7 +560,32 @@ Each domain score must contain:
 - `reviewed_criteria`
 - `applicable_criteria`
 - `unreviewed_criteria`
+- `needs_investigation_criteria`
 - `status`
+
+The `status` field in `domain_scores` describes the scoring state of the domain. It is separate from `review_status` in the top-level `domains` array.
+
+Allowed domain scoring status values:
+
+- NOT_ASSESSED
+- IN_PROGRESS
+- PROVISIONAL
+- COMPLETED
+- NOT_APPLICABLE
+- BLOCKED
+
+Domain scoring rules:
+
+1. `COMPLETED` means all applicable criteria required for the domain have been assessed and the domain score is final.
+2. `PROVISIONAL` means a numeric domain score was calculated using valid scored criteria, but one or more applicable criteria remain unresolved or unreviewed.
+3. `NOT_ASSESSED` means no valid numeric domain score is available.
+4. `NOT_APPLICABLE` requires documented justification.
+5. `BLOCKED` means a blocking issue prevents a valid domain calculation.
+6. A provisional domain score must not be represented as a completed domain score.
+7. If no applicable criteria have valid numeric scores, set the domain score to null.
+8. The number of excluded `NEEDS INVESTIGATION` criteria must be reported.
+9. The number of excluded `NOT REVIEWED` criteria must be reported.
+10. A provisional domain score must not be used to calculate a final overall architecture score.
 
 ### Coverage
 
@@ -572,20 +606,31 @@ Coverage is a measure of assessment completeness. It is not an architecture qual
 2. Domain scores use a 0–100 scale.
 3. Overall scores use a 0–100 scale.
 4. Never mix these scales without an explicit conversion.
-5. `NOT_APPLICABLE` criteria must be handled according to the scoring model.
+5. `NOT_APPLICABLE` criteria and domains must be handled according to the scoring model.
 6. `NOT_REVIEWED` criteria must not be treated as passing criteria.
 7. `NEEDS_INVESTIGATION` criteria must not be silently converted to zero or four.
 8. A score must not be fabricated to complete a report.
-9. The overall score must be null when the scoring model's eligibility rules are not satisfied.
-10. A partial score must be explicitly identified as partial and must not be presented as a complete assessment score.
-11. Critical finding overrides and release risk gates must be represented separately from the numerical score.
-12. A high overall score must never hide an applicable critical finding.
+9. Provisional domain scores may be reported when valid numeric criterion scores exist, but must be explicitly marked `PROVISIONAL`.
+10. The overall score must be null whenever the scoring model's overall-score eligibility conditions are not satisfied.
+11. An overall rating or final interpretation must not imply that a provisional score is final.
+12. Critical finding overrides and release risk gates must be represented separately from the numerical score.
+13. A high overall score must never hide an applicable critical finding.
 
-If the assessment does not satisfy the scoring model's conditions, use:
+When applicable criteria remain `NEEDS INVESTIGATION` or `NOT REVIEWED`, or an applicable domain remains provisional or incomplete:
 
-- `overall_score: null`
-- `scoring_status: "PARTIALLY_CALCULATED"` or `"BLOCKED"`, as appropriate.
-- A clear explanation in `interpretation`.
+- Set `overall_score` to null.
+- Set `scoring_status` to `PARTIALLY_CALCULATED` when valid partial domain calculations are available.
+- Otherwise, use `NOT_CALCULATED` or `BLOCKED`, as appropriate.
+- Explain the outstanding criteria and domains in `interpretation`.
+- Report valid provisional domain scores separately.
+- Do not assign a final overall rating.
+
+When all scoring eligibility conditions are satisfied:
+
+- Set `scoring_status` to `CALCULATED`.
+- Calculate the final overall score using the approved scoring model.
+- Ensure all domain scores included in the calculation are final and eligible.
+- Provide the appropriate overall interpretation.
 
 ## 14. Limitations and Unresolved Areas
 
