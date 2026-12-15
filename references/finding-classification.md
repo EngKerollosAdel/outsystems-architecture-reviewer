@@ -323,7 +323,8 @@ Every finding must include the following fields:
 | Technical Impact | Yes | Technical consequence |
 | Remediation Effort | Yes | XS, S, M, L, XL, or Unknown |
 | Recommendation | Yes | Actionable remediation guidance |
-| Status | Yes | Open, Needs Investigation, Accepted Risk, or Resolved |
+| Validation Status | Yes | CONFIRMED, POTENTIAL, NEEDS_INVESTIGATION, or FALSE_POSITIVE |
+| Lifecycle Status | Yes | OPEN, ACCEPTED_RISK, or RESOLVED |
 | Affected Artifacts | When applicable | Additional impacted elements |
 | Classification Rationale | Yes | Explanation for severity and priority |
 
