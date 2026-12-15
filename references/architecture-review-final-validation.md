@@ -183,7 +183,7 @@ Compare:
 - `outsystems-architecture-scoring.md`
 - `architecture-review-checklist.md`
 - `architecture-review-workflow.md`
-- `architecture-review-quality-gates.md`
+- `../architecture-review-quality-gates.md`
 - `architecture-review-output-schema.md`
 - `architecture-report-template.md`
 
@@ -223,7 +223,7 @@ Compare:
 
 - `architecture-review-workflow.md`
 - `architecture-review-automation-guide.md`
-- `architecture-review-quality-gates.md`
+- `../architecture-review-quality-gates.md`
 - `architecture-review-test-cases.md`
 
 Verify:
@@ -390,7 +390,7 @@ If the independent calculation differs from the reported result, the score must 
 Compare:
 
 - `architecture-review-test-cases.md`
-- `architecture-review-quality-gates.md`
+- `../architecture-review-quality-gates.md`
 - `architecture-review-automation-guide.md`
 
 Verify:
