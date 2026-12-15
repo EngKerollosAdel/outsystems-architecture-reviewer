@@ -31,7 +31,7 @@ Every generated assessment must follow these principles:
 5. Keep finding classification consistent with `finding-classification.md`.
 6. Keep score calculations consistent with `outsystems-architecture-scoring.md`.
 7. Keep report content consistent with `architecture-report-template.md`.
-8. Follow the assessment stages defined in `outsystems-architecture-review-workflow.md`.
+8. Follow the assessment stages defined in `architecture-review-execution-workflow.md`.
 9. Represent unavailable information explicitly.
 10. Preserve the difference between zero, null, omitted, and not applicable values.
 
