@@ -437,7 +437,7 @@ Scoring must follow:
 
 Quality gates must follow:
 
-`references/architecture-review-quality-gates.md`
+`../architecture-review-quality-gates.md`
 
 Before proceeding to a subsequent workflow stage:
 
