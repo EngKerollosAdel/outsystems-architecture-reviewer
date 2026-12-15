@@ -985,7 +985,7 @@ This output contract must remain consistent with:
 | `architecture-review-checklist.md` | Criterion statuses and evidence requirements. |
 | `architecture-report-template.md` | Report sections and assessment conclusions. |
 | `outsystems-architecture-scoring.md` | Domain weights, score scales, coverage, and scoring eligibility. |
-| `outsystems-architecture-review-workflow.md` | Assessment execution stages and completion states. |
+| `architecture-review-execution-workflow.md` | Assessment execution stages and completion states. |
 | `oml-inspection-guide.md` | Artifact inspection and evidence representation. |
 | `outsystems-security-review.md` | Security-specific evidence and findings. |
 | `outsystems-performance-review.md` | Performance evidence and measurement distinctions. |
