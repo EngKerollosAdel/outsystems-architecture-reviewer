@@ -384,7 +384,8 @@ Every finding must follow the structure defined in `finding-classification.md`.
 | title | string | Short finding title. |
 | description | string | Detailed finding description. |
 | domain_id | string | Related architecture domain. |
-| status | enum | Finding validation status. |
+| validation_status | enum | Finding validation result. |
+| lifecycle_status | enum | Finding lifecycle state. |
 | severity | enum | Finding severity. |
 | priority | enum | Remediation priority. |
 | confidence | enum | Confidence in the finding. |
@@ -396,7 +397,7 @@ Every finding must follow the structure defined in `finding-classification.md`.
 | remediation_effort | enum | Estimated effort. |
 | recommendation_ids | array | Related recommendations. |
 
-### Finding Status
+### Finding Validation Status
 
 Allowed values:
 
@@ -404,8 +405,14 @@ Allowed values:
 - POTENTIAL
 - NEEDS_INVESTIGATION
 - FALSE_POSITIVE
-- RESOLVED
+
+### Finding Lifecycle Status
+
+Allowed values:
+
+- OPEN
 - ACCEPTED_RISK
+- RESOLVED
 
 ### Severity
 
@@ -450,9 +457,9 @@ Allowed values:
 2. A `POTENTIAL` finding must clearly identify what remains unverified.
 3. A `NEEDS_INVESTIGATION` finding must explain what additional information is required.
 4. A `FALSE_POSITIVE` finding must include a reason for rejection.
-5. A `RESOLVED` finding must include resolution evidence or a documented validation reference.
-6. An `ACCEPTED_RISK` finding must include its acceptance rationale and, when available, an approval reference.
-7. Severity and priority must be assigned independently according to the classification rules.
+5. A finding with `lifecycle_status` set to `RESOLVED` must include resolution evidence or a documented validation reference.
+6. A finding with `lifecycle_status` set to `ACCEPTED_RISK` must include its acceptance rationale and, when available, an approval reference.
+7. A finding with `validation_status` set to `FALSE_POSITIVE` must not be treated as an active confirmed issue.7. Severity and priority must be assigned independently according to the classification rules.
 8. Every finding must have at least one relevant architecture domain.
 9. Findings must not duplicate the same underlying issue without a documented reason.
 10. Findings must not claim a runtime impact based only on static inspection.
