@@ -17,6 +17,8 @@ It establishes a consistent process for:
 
 This workflow orchestrates the supporting reference documents. It does not replace their detailed inspection criteria.
 
+The mandatory quality gates defined in `../architecture-review-quality-gates.md` must be applied throughout the workflow.
+
 ---
 
 ## 2. Core Execution Principles
@@ -33,6 +35,8 @@ The reviewer MUST:
 8. Identify missing information explicitly.
 9. Avoid inventing architecture components or implementation details.
 10. Operate in read-only mode unless explicitly authorized otherwise.
+11. Apply the relevant quality gates before progressing through mandatory workflow stages.
+12. Record blocked, failed, and warning conditions instead of silently bypassing them.
 
 ---
 
@@ -74,6 +78,18 @@ Do not expand the scope unnecessarily.
 If an essential detail is missing, ask a focused clarification question.
 
 Do not block the assessment for information that can be classified as unavailable or out of scope.
+
+### Phase Exit Criteria
+
+Before proceeding:
+
+- The assessment objective is understood.
+- The initial scope is identified.
+- The assessment type is selected.
+- Known constraints are recorded.
+- Material ambiguities are resolved or documented.
+
+Apply QG-01: Assessment Initiation.
 
 ---
 
@@ -137,6 +153,18 @@ Use `oml-inspection-guide.md` and `oml-analysis-workflow.md` when reviewing OML-
 
 Never claim that an artifact was parsed or inspected unless the relevant inspection actually occurred.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Available evidence is inventoried.
+- Evidence sources are identifiable.
+- Artifact validation status is recorded.
+- Missing information is documented.
+- Inspection limitations are explicit.
+
+Apply QG-02: Input Completeness and QG-03: Artifact Validation.
+
 ---
 
 ## 5. Phase 3 – Scope Definition
@@ -180,6 +208,15 @@ Use:
 - Blocked.
 - Not Applicable.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Included and excluded areas are documented.
+- Assessment domains are identified.
+- Coverage expectations are established.
+- Scope limitations are recorded.
+
 ---
 
 ## 6. Phase 4 – Architecture Discovery
@@ -222,6 +259,17 @@ Produce:
 
 Do not invent relationships to complete a diagram.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Discoverable applications and modules are inventoried.
+- Known dependencies are recorded.
+- Relevant architecture relationships are evidence-based.
+- Missing or uncertain relationships are documented.
+
+Apply QG-04: Architecture Discovery.
+
 ---
 
 ## 7. Phase 5 – Detailed Domain Assessment
@@ -233,7 +281,7 @@ Evaluate each domain that is included in the agreed scope.
 Reference:
 
 - `architecture-review-checklist.md`
-- `outs​​ystems-architecture-patterns.md`
+- `outsystems-architecture-patterns.md`
 - `architecture-anti-patterns.md`
 
 Evaluate:
@@ -401,6 +449,18 @@ Evaluate:
 - Ownership.
 - Technical debt governance.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- All applicable domains have been assessed.
+- Review criteria have explicit statuses.
+- Findings are linked to evidence.
+- Unreviewed and unavailable areas are identified.
+- Domain limitations are recorded.
+
+Apply QG-07: Domain Review Quality.
+
 ---
 
 ## 8. Phase 6 – Code and Artifact Inspection
@@ -433,13 +493,24 @@ For each relevant component, identify:
 - Identify partially inspected artifacts.
 - Preserve references to the relevant modules and elements.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Inspected components are identifiable.
+- Inspection results are traceable.
+- Unavailable implementation details are disclosed.
+- Static inspection is distinguished from runtime validation.
+
+Apply QG-05: OML Inspection Quality when OML inspection is in scope.
+
 ---
 
 ## 9. Phase 7 – Pattern and Anti-Pattern Evaluation
 
 Use:
 
-- `outs​​ystems-architecture-patterns.md`
+- `outsystems-architecture-patterns.md`
 - `architecture-anti-patterns.md`
 
 For every suspected anti-pattern:
@@ -452,6 +523,15 @@ For every suspected anti-pattern:
 6. Confirm whether the finding is a real issue or requires investigation.
 
 Do not report a pattern as an anti-pattern simply because it differs from a preferred design.
+
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Suspected patterns are compared against documented definitions.
+- Evidence supports each confirmed observation.
+- Intentional design decisions are considered.
+- Uncertain cases are marked for investigation.
 
 ---
 
@@ -481,6 +561,15 @@ Do not confuse severity, risk score, and confidence.
 
 Prioritize findings based on business impact and technical consequences.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Risk inputs are documented.
+- Risk calculations follow the approved framework.
+- Severity and confidence are distinguished.
+- Unsupported risk assumptions are excluded.
+
 ---
 
 ## 11. Phase 9 – Architecture Decision Evaluation
@@ -503,6 +592,15 @@ For significant recommendations:
 
 Do not present a recommendation as an approved organizational decision.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Significant recommendations have a clear problem statement.
+- Alternatives and trade-offs are considered where appropriate.
+- Risks and validation criteria are documented.
+- Recommendations are not represented as approved decisions without authorization.
+
 ---
 
 ## 12. Phase 10 – Maturity Assessment
@@ -524,6 +622,15 @@ Report:
 - Improvement actions.
 
 Do not assign an overall maturity score when the assessment evidence or coverage is insufficient.
+
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Maturity levels are evidence-based.
+- Domain coverage is disclosed.
+- Confidence and limitations are recorded.
+- Unsupported overall maturity scores are not assigned.
 
 ---
 
@@ -570,6 +677,18 @@ Each finding SHOULD include:
 - Recommendation.
 - Validation criteria.
 
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Findings are consolidated.
+- Duplicate findings are removed or justified.
+- Each confirmed finding has supporting evidence.
+- Potential risks are distinguished from confirmed issues.
+- Material evidence contradictions are resolved or documented.
+
+Apply QG-08: Evidence and Finding Quality.
+
 ---
 
 ## 14. Phase 12 – Recommendation Prioritization
@@ -602,6 +721,18 @@ For each recommendation, identify:
 - Validation criteria.
 
 Do not invent delivery dates or effort estimates.
+
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Recommendations address identified findings or opportunities.
+- Priorities are justified.
+- Dependencies are documented.
+- Estimates are evidence-based or omitted.
+- Validation criteria are defined.
+
+Apply QG-09: Finding Classification Quality when recommendations depend on classified findings.
 
 ---
 
@@ -637,6 +768,18 @@ The report MUST contain:
 - Missing evidence must be disclosed.
 - Unverified assumptions must be labeled.
 - Official platform claims must use approved official sources.
+
+### Phase Exit Criteria
+
+Before proceeding:
+
+- Report sections reflect the actual assessment.
+- Findings and recommendations are consistent.
+- Risk and scoring results are validated where applicable.
+- Limitations and evidence gaps are disclosed.
+- References are traceable.
+
+Apply QG-10: Scoring Eligibility when scoring is requested, and QG-11: Report Quality.
 
 ---
 
@@ -678,6 +821,43 @@ Before delivering the report, verify:
 - Coverage limitations are explicit.
 - References are relevant.
 - No unsupported claims remain.
+
+### Quality Gate Integration
+
+The reviewer MUST also apply the mandatory checks in:
+
+`../architecture-review-quality-gates.md`
+
+The relevant final gates include:
+
+- QG-08: Evidence and Finding Quality.
+- QG-09: Finding Classification Quality.
+- QG-10: Scoring Eligibility.
+- QG-11: Report Quality.
+- QG-12: Final Validation.
+- QG-13: Delivery Readiness.
+
+The final validation result must use the approved gate status vocabulary:
+
+- PASS.
+- PASS_WITH_WARNINGS.
+- FAIL.
+- BLOCKED.
+- NOT_APPLICABLE.
+
+A failed mandatory gate must not be silently bypassed.
+
+A blocked gate must identify the missing requirement.
+
+### Phase Exit Criteria
+
+Before delivery:
+
+- Mandatory validation checks have been completed.
+- Blocking issues have been resolved.
+- Remaining warnings are documented.
+- Final validation status is recorded.
+- Delivery readiness is established.
 
 ---
 
