@@ -17,7 +17,7 @@ Quality Gates ensure that:
 
 This document complements:
 
-- `outsystems-architecture-review-workflow.md`
+- `references/architecture-review-execution-workflow.md`
 - `architecture-review-validation-rules.md`
 - `architecture-review-test-cases.md`
 - `architecture-review-output-schema.md`
