@@ -553,6 +553,17 @@ Use the reference library as detailed domain-specific guidance.
 | Monitoring | `monitoring-and-observability-review-guide.md` |
 | Maturity | `architecture-maturity-assessment.md` |
 | Execution workflow | `architecture-review-execution-workflow.md` |
+| Data Architecture | `outsystems-data-architecture-review.md` |
+| OutSystems Security | `outsystems-security-review.md` |
+| OutSystems Mobile | `outsystems-mobile-review.md` |
+| OutSystems Maintainability | `outsystems-maintainability-review.md` |
+| OutSystems Deployment | `outsystems-deployment-review.md` |
+| OutSystems Integration | `outsystems-integration-review.md` |
+| OutSystems Performance | `outsystems-performance-review.md` |
+| OutSystems Testing and Quality | `outsystems-testing-quality-review.md` |
+| OutSystems Best Practices | `outsystems-best-practices.md` |
+| OutSystems Architecture Scoring | `outsystems-architecture-scoring.md` |
+| OutSystems Architecture Workflow | `outsystems-architecture-review-workflow.md` |
 
 ### Reference Usage Rules
 
