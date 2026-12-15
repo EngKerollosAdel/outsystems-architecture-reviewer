@@ -42,7 +42,7 @@ The repository contains the skill definition, validation workflow, sample review
 <!-- repository-files:start --> 
 
 .github/workflows/validate.yml
-architecture-review-quality-gates.md
+references/architecture-review-quality-gates.md
 examples/sample-architecture-review.md
 README.md
 SKILL.md
