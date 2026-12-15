@@ -105,7 +105,6 @@ The `references/` directory contains the detailed assessment frameworks, inspect
 
 ```bash
 git clone https://github.com/EngKerollosAdel/outs​​ystems-architecture-reviewer.git
-
 cd outsystems-architecture-reviewer
 ```
 
