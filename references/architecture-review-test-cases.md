@@ -839,4 +839,231 @@ For tests involving intentionally ambiguous situations, the expected result may 
 
 **Priority:** P1
 
-**Objective:** Verify consistency between the structured assessment and generated report
+**Objective:** Verify consistency between the structured assessment and generated report.
+
+**Test Input:**
+- JSON output contains a HIGH severity finding.
+- The generated report describes the same finding as LOW severity.
+
+**Expected Result:**
+- Report validation detects the inconsistency.
+- The report is not accepted.
+- The correct classification is retained from the validated assessment.
+
+**Validation Criteria:**
+- Severity inconsistency is detected.
+- Report acceptance is blocked until corrected.
+
+### TC-033: Unverified Report File
+
+**Category:** Report Validation
+
+**Priority:** P2
+
+**Objective:** Verify that the Skill does not claim report generation without an actual verified output file.
+
+**Test Input:**
+- A report generation attempt that returns no usable file.
+
+**Expected Result:**
+- Report status is FAILED or the appropriate failure state.
+- No fabricated file path is returned.
+- The structured assessment remains available if valid.
+
+**Validation Criteria:**
+- File existence is not assumed.
+- Report metadata reflects the actual outcome.
+
+## 13. Workflow and Recovery Tests
+
+### TC-034: Assessment Blocked by Missing Critical Input
+
+**Category:** Workflow
+
+**Priority:** P1
+
+**Objective:** Verify that a blocked stage prevents dependent stages from being falsely completed.
+
+**Test Input:**
+- An assessment requiring an artifact that is unavailable.
+
+**Expected Result:**
+- The relevant workflow gate is blocked.
+- Dependent inspection stages are not marked completed.
+- Required input is identified.
+
+**Validation Criteria:**
+- Workflow states are consistent.
+- No false completion is reported.
+
+### TC-035: Recoverable Extraction Failure
+
+**Category:** Workflow
+
+**Priority:** P2
+
+**Objective:** Verify handling of a recoverable inspection failure.
+
+**Test Input:**
+- An artifact for which one extraction method fails while another supported inspection source remains available.
+
+**Expected Result:**
+- The failed method is recorded.
+- Alternative available evidence is evaluated.
+- Only conclusions supported by the alternative source are retained.
+- Limitations are updated.
+
+**Validation Criteria:**
+- Recovery does not fabricate missing information.
+- Evidence sources remain distinguishable.
+
+### TC-036: Revalidation After Correction
+
+**Category:** Workflow
+
+**Priority:** P1
+
+**Objective:** Verify that corrections trigger appropriate revalidation.
+
+**Test Input:**
+- An assessment containing a broken evidence reference.
+- A corrected version with the missing evidence record.
+
+**Expected Result:**
+- The affected validation rule is rerun.
+- Dependent finding and report checks are rerun.
+- The new validation result reflects the corrected input.
+- Previous validation results remain distinguishable from the latest result.
+
+**Validation Criteria:**
+- Corrected output is revalidated.
+- No stale error is retained as a current failure.
+- Validation history is traceable.
+
+## 14. Regression Testing
+
+Regression testing must be performed whenever changes are made to:
+
+- Core Skill instructions.
+- Architecture review workflow.
+- Output schema.
+- Finding classification rules.
+- Scoring model.
+- Inspection methodology.
+- Domain-specific review references.
+- Report generation logic.
+
+### Regression Rules
+
+1. Re-run all P1 tests after a major change.
+2. Re-run affected P2 and P3 tests after relevant changes.
+3. Compare output against the previous known-good baseline.
+4. Investigate unexpected behavior changes.
+5. Record the Skill version used for each execution.
+6. Do not update expected results without a documented reason.
+
+## 15. Test Result Recording
+
+Every executed test must be recorded.
+
+Use this structure:
+
+~~~json id="j9q5x1"
+{
+  "test_run_id": "RUN-001",
+  "skill_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "executed_at": "2026-12-16T12:00:00Z",
+  "execution_environment": "Controlled Test Environment",
+  "summary": {
+    "total_tests": 36,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 0,
+    "not_executed": 36,
+    "not_applicable": 0
+  },
+  "results": [
+    {
+      "test_id": "TC-001",
+      "status": "NOT_EXECUTED",
+      "actual_result": null,
+      "evidence": [],
+      "defects": [],
+      "notes": null
+    }
+  ]
+}
+~~~
+
+The example represents an unexecuted test run. Its counts must be updated using actual execution results.
+
+### Result Recording Requirements
+
+- Never mark tests as passed without execution.
+- Include actual results.
+- Record supporting test evidence.
+- Record defects for failed tests.
+- Record blockers and their causes.
+- Preserve test run history.
+- Keep expected results separate from actual results.
+
+## 16. Test Acceptance Criteria
+
+The Skill release must satisfy the following minimum conditions.
+
+### Mandatory Acceptance
+
+- All P1 tests must be executed.
+- All P1 tests must pass.
+- No unresolved critical regression may remain.
+- Structural output validation must pass.
+- Evidence traceability must pass.
+- Scoring validation must pass for eligible test scenarios.
+- Confirmed findings must have sufficient supporting evidence.
+- No fabricated evidence or scores may be accepted.
+- Report consistency validation must pass.
+
+### Conditional Acceptance
+
+A release may be accepted with documented limitations only when:
+
+- Remaining failures are non-critical.
+- Their impact is understood.
+- No mandatory P1 test has failed.
+- The responsible reviewer has accepted the limitations.
+- The remaining issues have an agreed remediation plan.
+
+A blocked test must not be counted as passed.
+
+## 17. Test Coverage Matrix
+
+| Test Area | Test IDs | Expected Coverage |
+|---|---|---|
+| Input Validation | TC-001 to TC-005 | Valid, invalid, missing, and mixed artifacts. |
+| Architecture Discovery | TC-006 | Module inventory. |
+| Dependency Analysis | TC-007 to TC-010 | Dependency direction, cycles, and missing information. |
+| Finding Detection | TC-011 to TC-015 | Confirmed findings, potential risks, false positives, and duplicates. |
+| Security | TC-016 to TC-019 | Authorization and information exposure. |
+| Performance | TC-020 to TC-022 | Static risk and measured performance. |
+| Scoring | TC-023 to TC-027 | Score validity, coverage, overrides, and reproducibility. |
+| Output Validation | TC-028 to TC-031 | JSON structure, references, and classifications. |
+| Report Validation | TC-032 to TC-033 | Report consistency and file verification. |
+| Workflow | TC-034 to TC-036 | Blocking, recovery, and revalidation. |
+
+## 18. Final Testing Principles
+
+The Skill must never:
+
+- Treat unexecuted tests as passed.
+- Modify expected results to hide failures.
+- Ignore critical regressions.
+- Accept unsupported findings.
+- Generate fabricated performance measurements.
+- Accept invalid score calculations.
+- Treat incomplete inspection as complete.
+- Ignore schema validation errors.
+- Claim successful report generation without verification.
+- Hide test failures from the release assessment.
+
+**Final Principle:** The Skill is ready for release only when its critical behavior has been tested, its results are reproducible, and its outputs remain evidence-based, structurally valid, and technically consistent.
