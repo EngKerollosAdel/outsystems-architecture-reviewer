@@ -1,0 +1,181 @@
+
+name: Repository Validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Repository Structure and Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate repository files and documentation
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          root = Path(".")
+          errors = []
+          warnings = []
+
+          required_files = [
+              "README.md",
+              "SKILL.md",
+              "references/official-sources.md",
+              "references/architecture-review-checklist.md",
+              "references/oml-inspection-guide.md",
+              "references/oml-analysis-workflow.md",
+              "references/dependency-analysis-guide.md",
+              "references/security-review-guide.md",
+              "references/performance-review-guide.md",
+              "references/integration-architecture-review-guide.md",
+              "references/architecture-decision-framework.md",
+              "references/audit-modes.md",
+              "references/risk-scoring-framework.md",
+              "references/architecture-quality-attributes.md",
+              "references/outsystems-architecture-patterns.md",
+              "references/architecture-anti-patterns.md",
+              "references/code-review-framework.md",
+              "references/architecture-governance-framework.md",
+              "references/testing-and-quality-assurance-review-guide.md",
+              "references/deployment-and-devops-review-guide.md",
+              "references/monitoring-and-observability-review-guide.md",
+              "references/architecture-maturity-assessment.md",
+              "references/architecture-review-execution-workflow.md",
+              "references/architecture-report-template.md",
+          ]
+
+          print("1. Checking required files...")
+
+          for filename in required_files:
+              if not (root / filename).is_file():
+                  errors.append(f"Missing required file: {filename}")
+
+          print("2. Checking SKILL.md frontmatter...")
+
+          skill_path = root / "SKILL.md"
+
+          if skill_path.is_file():
+              content = skill_path.read_text(encoding="utf-8")
+
+              if not content.startswith("---\n"):
+                  errors.append("SKILL.md must start with YAML frontmatter.")
+              else:
+                  parts = content.split("---", 2)
+
+                  if len(parts) < 3:
+                      errors.append("SKILL.md frontmatter is not closed.")
+                  else:
+                      frontmatter = parts[1]
+
+                      if not re.search(r"(?m)^name:\s*outs​​ystems-architecture-reviewer\s*$", frontmatter):
+                          errors.append("SKILL.md has an invalid or missing name field.")
+
+                      if not re.search(r"(?m)^description:\s*\S", frontmatter):
+                          errors.append("SKILL.md has a missing description field.")
+
+              print("3. Checking reference paths in SKILL.md...")
+
+              reference_paths = set(
+                  re.findall(r"`(references/[^`]+\.md)`", content)
+              )
+
+              for reference in sorted(reference_paths):
+                  if not (root / reference).is_file():
+                      errors.append(f"Broken SKILL.md reference: {reference}")
+
+              if not reference_paths:
+                  warnings.append("No reference paths found in SKILL.md.")
+
+          print("4. Checking local Markdown links...")
+
+          markdown_files = [
+              root / "README.md",
+              root / "SKILL.md",
+          ]
+
+          references_dir = root / "references"
+
+          if references_dir.is_dir():
+              markdown_files.extend(references_dir.rglob("*.md"))
+
+          link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+
+          for markdown_file in markdown_files:
+              if not markdown_file.is_file():
+                  continue
+
+              text = markdown_file.read_text(encoding="utf-8")
+
+              for match in link_pattern.finditer(text):
+                  target = match.group(1).strip().split()[0].strip("<>")
+
+                  if (
+                      not target
+                      or target.startswith(("https://", "http://", "mailto:", "#"))
+                      or target.startswith("data:")
+                  ):
+                      continue
+
+                  target_path = target.split("#", 1)[0].split("?", 1)[0]
+
+                  if not target_path:
+                      continue
+
+                  resolved = (markdown_file.parent / target_path).resolve()
+
+                  if not resolved.exists():
+                      errors.append(
+                          f"Broken local link in {markdown_file}: {target}"
+                      )
+
+          print("5. Checking README installation placeholder...")
+
+          readme_path = root / "README.md"
+
+          if readme_path.is_file():
+              readme = readme_path.read_text(encoding="utf-8")
+
+              if "<YOUR-REPOSITORY-URL>" in readme:
+                  errors.append(
+                      "README.md still contains the repository URL placeholder."
+                  )
+
+          print("6. Checking for accidental empty reference files...")
+
+          for filename in required_files:
+              path = root / filename
+
+              if path.is_file() and path.stat().st_size == 0:
+                  errors.append(f"Empty file: {filename}")
+
+          print("\n========== VALIDATION SUMMARY ==========")
+
+          for warning in warnings:
+              print(f"WARNING: {warning}")
+
+          for error in errors:
+              print(f"ERROR: {error}")
+
+          if errors:
+              print(f"\nFAILED: {len(errors)} error(s) found.")
+              sys.exit(1)
+
+          print("\nSUCCESS: All repository validation checks passed.")
+          PY
