@@ -104,7 +104,9 @@ The `references/` directory contains the detailed assessment frameworks, inspect
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR-REPOSITORY-URL>
+git clone https://github.com/EngKerollosAdel/outs​​ystems-architecture-reviewer.git
+
+cd outsystems-architecture-reviewer
 ```
 
 ### 2. Install as an Agent Skill
