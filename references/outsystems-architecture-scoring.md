@@ -127,8 +127,14 @@ For example, a partially compliant criterion may have a score of 2 while its sta
 
 Do not assign a numeric score to NOT REVIEWED or NOT APPLICABLE criteria.
 
-For NEEDS INVESTIGATION, withhold the final score until sufficient evidence is available.
+For `NEEDS INVESTIGATION` criteria:
 
+- Do not assign a criterion-level numeric score until sufficient evidence is available.
+- Exclude the criterion from the current domain score calculation.
+- Mark the affected domain score as provisional when the unresolved criterion may affect its final result.
+- Do not treat a provisional domain score as a final or fully assessed result.
+- The overall architecture score must remain unavailable until all scoring eligibility conditions are satisfied.
+  
 ## 5. Domain Assessment Criteria
 
 Use the following criteria as the baseline for each domain.
