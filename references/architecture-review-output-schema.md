@@ -459,10 +459,11 @@ Allowed values:
 4. A `FALSE_POSITIVE` finding must include a reason for rejection.
 5. A finding with `lifecycle_status` set to `RESOLVED` must include resolution evidence or a documented validation reference.
 6. A finding with `lifecycle_status` set to `ACCEPTED_RISK` must include its acceptance rationale and, when available, an approval reference.
-7. A finding with `validation_status` set to `FALSE_POSITIVE` must not be treated as an active confirmed issue.7. Severity and priority must be assigned independently according to the classification rules.
-8. Every finding must have at least one relevant architecture domain.
-9. Findings must not duplicate the same underlying issue without a documented reason.
-10. Findings must not claim a runtime impact based only on static inspection.
+7. A finding with `validation_status` set to `FALSE_POSITIVE` must not be treated as an active confirmed issue.
+8. Severity and priority must be assigned independently according to the classification rules.
+9. Every finding must have at least one relevant architecture domain.
+10. Findings must not duplicate the same underlying issue without a documented reason.
+11. Findings must not claim a runtime impact based only on static inspection.
 
 ## 11. Recommendations
 
