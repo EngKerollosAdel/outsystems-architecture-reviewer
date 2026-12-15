@@ -39,9 +39,7 @@ Copy the repository skill files into the relevant directory while preserving the
 
 The repository contains the skill definition, validation workflow, sample review, and supporting architecture-review references.
 
-<!-- repository-files:start -->
-.github/workflows/validate.yml
-
+<!-- repository-files:start --> 
 .github/workflows/validate.yml
 examples/sample-architecture-review.md
 README.md
