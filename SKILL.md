@@ -1,6 +1,7 @@
 
 ---
 name: outsystems-architecture-reviewer
+
 description: Reviews OutSystems 11 enterprise application architecture, identifying architectural risks, anti-patterns, scalability issues, security concerns, maintainability problems, and opportunities for improvement. Uses official OutSystems sources only.
 ---
 
