@@ -33,6 +33,8 @@ Apply the following principles:
 10. The final report must disclose assessment coverage and limitations.
 11. Domain scores and evidence confidence must be reported separately.
 12. The scoring model must not replace engineering judgment.
+13. Provisional domain scores must not be presented as final results.
+14. An overall architecture score must not be issued until all scoring eligibility conditions are satisfied.
 
 ## 3. Assessment Domains and Weights
 
@@ -134,7 +136,7 @@ For `NEEDS INVESTIGATION` criteria:
 - Mark the affected domain score as provisional when the unresolved criterion may affect its final result.
 - Do not treat a provisional domain score as a final or fully assessed result.
 - The overall architecture score must remain unavailable until all scoring eligibility conditions are satisfied.
-  
+
 ## 5. Domain Assessment Criteria
 
 Use the following criteria as the baseline for each domain.
@@ -331,8 +333,9 @@ When a domain contains one or more `NEEDS INVESTIGATION` criteria:
 - Do not present the provisional score as a final domain result.
 - If no criteria have valid numeric scores, set the domain score to null.
 
-The presence of unresolved investigation must be reflected in assessment coverage and limitations.
-However, their presence must be reflected in the coverage calculation and assessment limitations.
+When a domain contains `NOT REVIEWED` criteria, do not present its score as final until the required assessment is completed.
+
+The presence of unresolved investigation or unreviewed criteria must be reflected in assessment coverage and limitations.
 
 ## 7. Domain Score Normalization
 
@@ -354,9 +357,13 @@ Keep the original 0–4 score available in the detailed assessment.
 
 Do not round intermediate values unnecessarily.
 
+If the domain score is provisional, its normalized percentage must also be marked provisional.
+
+If the domain score is null, its normalized percentage must also be null.
+
 ## 8. Overall Architecture Score
 
-Calculate the overall score using the configured weights of scored and applicable domains.
+Calculate the overall score using the configured weights of scored and applicable domains, but only when all scoring eligibility conditions are satisfied.
 
 Formula:
 
@@ -374,6 +381,18 @@ Where:
 - \(m\) = Number of domains included in the calculation.
 
 The denominator includes only domains that are applicable and sufficiently assessed.
+
+A final overall architecture score must not be calculated when any applicable criterion remains `NEEDS INVESTIGATION` or `NOT REVIEWED`, or when any applicable domain remains provisional or incomplete.
+
+In these situations:
+
+- Set the overall score to null.
+- Do not assign an overall rating.
+- Set the assessment status to `PROVISIONAL` or `NOT_ASSESSED`, as appropriate.
+- Report the outstanding criteria and domains.
+- Disclose the reason that the overall score is unavailable.
+
+A provisional domain score may be reported for transparency, but it must not be used to produce a final overall architecture score.
 
 ### 8.1 Not Applicable Domains
 
@@ -393,7 +412,8 @@ When a domain has not been reviewed:
 - Do not assign it a score of zero.
 - Do not assign it a score of four.
 - Do not silently redistribute its weight.
-- Mark the overall score as provisional or not available, depending on the impact on coverage.
+- Set the overall score to null until the required assessment is completed.
+- Mark the assessment as provisional or not assessed, depending on the extent of completed work.
 - Clearly disclose the unreviewed weight.
 
 A final score must not conceal missing assessment areas.
@@ -610,6 +630,8 @@ The score must always be interpreted alongside:
 - Business context.
 - Operational constraints.
 
+Do not assign an overall rating when the overall score is null or unavailable.
+
 Do not use the rating bands to claim certification or compliance.
 
 ## 13. Domain Weight Customization
@@ -690,8 +712,9 @@ Every completed assessment should include:
 - Applicable domains.
 - Not Applicable domains and justification.
 - Unreviewed domains.
-- Domain scores.
-- Overall architecture score.
+- Domain scores and their assessment status.
+- Overall architecture score, when eligible.
+- Overall rating, when eligible.
 - Criterion coverage.
 - Weighted domain coverage.
 - Evidence confidence summary.
@@ -708,8 +731,8 @@ Every completed assessment should include:
     "name": "Sample OutSystems Application",
     "platform": "OutSystems 11",
     "status": "PROVISIONAL",
-    "overall_score": 79.59,
-    "rating": "Acceptable",
+    "overall_score": null,
+    "rating": null,
     "criterion_coverage": 92,
     "weighted_domain_coverage": 95,
     "score_model": "Default Architecture Scoring Model",
@@ -733,6 +756,15 @@ Every completed assessment should include:
       "confidence": "MEDIUM"
     },
     {
+      "name": "Application and Module Architecture",
+      "weight": 15,
+      "score": 3.2,
+      "percentage": 80,
+      "status": "PROVISIONAL",
+      "confidence": "MEDIUM",
+      "excluded_needs_investigation_criteria": 1
+    },
+    {
       "name": "Mobile Architecture",
       "weight": 3,
       "score": null,
@@ -743,7 +775,9 @@ Every completed assessment should include:
   ],
   "critical_findings": [],
   "limitations": [
-    "Runtime performance testing was not performed."
+    "Runtime performance testing was not performed.",
+    "One architecture criterion requires further investigation.",
+    "The overall architecture score is unavailable until all scoring eligibility conditions are satisfied."
   ]
 }
 ```
@@ -759,8 +793,11 @@ Before producing the final score, validate:
 - Not Applicable criteria have justification.
 - Unreviewed criteria are not treated as passing.
 - No unresolved investigation is silently included as a final score.
+- Provisional domain scores are explicitly identified.
 - Domain calculations are correct.
-- Overall score normalization is correct.
+- Overall score calculations are correct when eligible.
+- The overall score is null when scoring eligibility conditions are not satisfied.
+- Overall rating is null when the overall score is unavailable.
 - Coverage is calculated separately.
 - Critical findings are highlighted.
 - Confidence is reported separately.
@@ -802,6 +839,7 @@ The reviewer must not:
 - Count unreviewed criteria as passed.
 - Hide critical findings behind an average.
 - Report a provisional score as final.
+- Use provisional domain scores to calculate a final overall score.
 - Claim measured runtime quality from static inspection.
 - Claim test coverage without valid measurement evidence.
 - Treat Code Quality technical debt as a direct measure of remediation hours.
@@ -815,15 +853,21 @@ A final architecture assessment can be issued only when:
 1. The assessment scope is documented.
 2. Applicable domains are identified.
 3. Required evidence has been collected.
-4. Scoring criteria have been applied consistently.
-5. Domain scores have been validated.
-6. Overall score calculations have been checked.
-7. Coverage and confidence have been disclosed.
-8. Critical findings have been reviewed.
-9. Limitations have been recorded.
-10. The final conclusion reflects the actual evidence.
+4. No applicable criterion remains NEEDS INVESTIGATION or NOT REVIEWED.
+5. Scoring criteria have been applied consistently.
+6. Domain scores have been validated.
+7. Overall score calculations have been checked.
+8. Coverage and confidence have been disclosed.
+9. Critical findings have been reviewed.
+10. Limitations have been recorded.
+11. The final conclusion reflects the actual evidence.
 
-If these conditions are not met, mark the result as PROVISIONAL or NOT ASSESSED.
+If these conditions are not met:
+
+- Mark the assessment as PROVISIONAL when meaningful assessment work has been completed but outstanding items remain.
+- Mark the assessment as NOT_ASSESSED when there is insufficient completed assessment work to support a meaningful result.
+- Keep the overall score and rating unavailable.
+- Report any valid provisional domain scores separately and clearly identify them.
 
 ## 19. Official OutSystems References
 
